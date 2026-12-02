@@ -5,6 +5,9 @@ from typing import Optional
 
 # Create FastAPI application
 app = FastAPI()
+@app.get("/")
+def home():
+    return {"message": "Welcome to my FastAPI CRUD Application!"}
 
 # Pydantic model (data schema)
 class Item(BaseModel):
