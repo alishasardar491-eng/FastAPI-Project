@@ -4,10 +4,20 @@ from pydantic import BaseModel
 from typing import Optional
 
 # Create FastAPI application
-app = FastAPI()
+app = FastAPI(
+    title="FastAPI CRUD Application",
+    description="A simple API to manage items using CRUD operations",
+    version="1.0.0"
+)
+
+
+# HOME PAGE
 @app.get("/")
 def home():
-    return {"message": "Welcome to my FastAPI CRUD Application!"}
+    return {
+        "message": "Welcome to my FastAPI CRUD Application!"
+    }
+
 
 # Pydantic model (data schema)
 class Item(BaseModel):
@@ -69,6 +79,14 @@ def update_item(item_id: int, updated_item: Item):
 
     for index, item in enumerate(items_db):
         if item.id == item_id:
+
+            # Ensure the URL ID and body ID match
+            if updated_item.id != item_id:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Item ID in URL and body must match"
+                )
+
             items_db[index] = updated_item
             return updated_item
 
@@ -91,11 +109,9 @@ def patch_item(item_id: int, item_update: ItemUpdate):
             )
 
             updated_item_data = existing_item.model_dump()
-
             updated_item_data.update(update_data)
 
             updated_item = Item(**updated_item_data)
-
             items_db[index] = updated_item
 
             return updated_item
@@ -111,11 +127,13 @@ def patch_item(item_id: int, item_update: ItemUpdate):
 def delete_item(item_id: int):
 
     for index, item in enumerate(items_db):
+
         if item.id == item_id:
             items_db.pop(index)
 
             return {
-                "message": "Item deleted successfully"
+                "message": "Item deleted successfully",
+                "deleted_item_id": item_id
             }
 
     raise HTTPException(
